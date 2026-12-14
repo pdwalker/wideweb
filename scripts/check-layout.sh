@@ -123,6 +123,46 @@ static_check() {
   fi
 }
 
+# probe_line_768 <route> → probe text at 768px window width
+probe_line_768() {
+  "$CHROME" --headless=new --disable-gpu --no-first-run --window-size=768,900 \
+    --virtual-time-budget=4000 ${CHROME_EXTRA_FLAGS:-} --dump-dom "$BASE$1" 2>/dev/null |
+    grep -o 'viewport [0-9]*px  |  main [0-9]*px ([0-9]*% of window)[^<]*' | head -n 1
+}
+
+# expect_narrow <route> <want_left> <want_right> <max_main_px>
+# At 768px the sidebar must be a sticky column (in flow), not a fixed overlay.
+# If the sidebar is a fixed overlay, main ≈ viewport width (bug); if it's in
+# the flow, main is reduced by the sidebar width. Before the fix, max-width:48rem
+# applied at 768px, making the sidebar a full-screen overlay with no hamburger.
+expect_narrow() {
+  local route="$1" want_left="$2" want_right="$3" max_main="$4"
+  local line vw main left right
+  line="$(probe_line_768 "$route")"
+  if [ -z "$line" ]; then
+    printf 'FAIL %-24s @768px no probe output\n' "$route"
+    FAILURES=$((FAILURES + 1))
+    return
+  fi
+  vw="$(printf '%s' "$line" | sed -E 's/viewport ([0-9]+)px.*/\1/')"
+  main="$(printf '%s' "$line" | sed -E 's/.*main ([0-9]+)px.*/\1/')"
+  left="$(printf '%s' "$line" | sed -E 's/.*left sidebar: ([a-z]+).*/\1/')"
+  right="$(printf '%s' "$line" | sed -E 's/.*right sidebar: ([a-z]+).*/\1/')"
+
+  local ok=1 problems=""
+  [ "$vw" = 768 ] || { ok=0; problems="$problems viewport=${vw}px(want 768)"; }
+  [ "$left" = "$want_left" ] || { ok=0; problems="$problems left=${left}(want ${want_left})"; }
+  [ "$right" = "$want_right" ] || { ok=0; problems="$problems right=${right}(want ${want_right})"; }
+  [ "$main" -le "$max_main" ] || { ok=0; problems="$problems main=${main}px(want ≤${max_main}px — sidebar must be in flow)"; }
+
+  if [ "$ok" = 1 ]; then
+    printf 'ok   %-24s @768px main=%spx left=%s right=%s\n' "$route" "$main" "$left" "$right"
+  else
+    printf 'FAIL %-24s @768px main=%spx left=%s right=%s →%s\n' "$route" "$main" "$left" "$right" "$problems"
+    FAILURES=$((FAILURES + 1))
+  fi
+}
+
 echo "== WideWeb layout probe @ 1440x900 against $BASE =="
 
 # The sidebar contract (see AGENTS.md): every route must satisfy
@@ -146,6 +186,15 @@ expect /                      collapsed collapsed
 # Taxonomy pages carry no probe shortcode; assert the markup contract instead
 # (term.html: sidebar hardcoded off, TOC suppressed, page width uncapped).
 static_check /tags/wideweb/ 'hextra-max-page-width' 'hextra-toc'
+
+# The 768px band: at exactly 768px the sidebar must be a sticky column (in flow),
+# not a fixed overlay. Before the fix, max-width:48rem applied at 768px, making
+# the sidebar a full-screen overlay with no hamburger to close it. After the fix
+# (max-width:47.999rem), the sidebar is in the flow at 768px, so main is reduced
+# by the sidebar width. Check that main < 600px at 768px for a page with the
+# left sidebar shown.
+echo "== 768px band check =="
+expect_narrow /tests/both-sidebars/ shown collapsed 600
 
 echo
 if [ "$FAILURES" -gt 0 ]; then

@@ -6,7 +6,7 @@ homepage = "https://github.com/pdwalker/wideweb/"
 demosite = "https://imfing.github.io/hextra/"
 tags = ["Modern", "Documentation", "Responsive", "Full Width", "Dark", "Hextra"]
 features = ["Full Width", "Responsive", "Dark Mode", "Search", "Syntax Highlighting", "Multilingual", "Blog", "RSS"]
-min_version = "0.146.0"
+min_version = "0.147.0"
 
 [author]
   name = "pdwalker"

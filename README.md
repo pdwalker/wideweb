@@ -10,7 +10,7 @@ taxonomy, …) is upstream Hextra behavior.
 
 ## Quick start (your own site)
 
-WideWeb is a Hugo module (`github.com/pdwalker/wideweb`), Hugo ≥ 0.146 extended:
+WideWeb is a Hugo module (`github.com/pdwalker/wideweb`), Hugo ≥ 0.147 extended:
 
 ```sh
 hugo mod get -u github.com/pdwalker/wideweb

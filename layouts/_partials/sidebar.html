@@ -2,7 +2,7 @@
 
 {{- $disableSidebar := .disableSidebar | default false -}}
 
-{{- $navRoot := cond (eq site.Home.Type "docs") site.Home $context.FirstSection -}}
+{{- $navRoot := cond (eq site.Home.Type "docs") site.Home (cond $context.IsSection $context $context.FirstSection) -}}
 {{- $pageURL := $context.RelPermalink -}}
 
 {{- /* WideWeb: sidebars are fully optional. Site config `params.sidebar.enable = false`

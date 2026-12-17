@@ -7,3 +7,5 @@ hugo_stats.json
 .DS_Store
 session*.json
 agent-md-theme-improvements*.json
+*.swp
+.*.swp

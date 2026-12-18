@@ -169,10 +169,15 @@ Forked from imfing/hextra main as of 2026-11-16 (Tailwind v4.3 era; upstream
 version line v0.13). To pull changes: clone upstream, diff per directory, and
 re-apply only files not diverged by WideWeb (`assets/css/variables.css`,
 `layouts/_partials/sidebar.html`, `layouts/_partials/toc.html`,
-`assets/js/core/menu.js`, deleted `layouts/_partials/utils/page-width-override.html`;
-all other layouts intentionally untouched). Upstream's own `docs/`, `tests/`,
-`examples/`, `images/`, CI and playwright config are NOT in this repo. After any
-CSS/template change: rebuild CSS, run both builds, re-run the probe table above.
+`assets/js/core/menu.js`, deleted `layouts/_partials/utils/page-width-override.html`,
+and `layouts/_partials/footer.html` — WideWeb adds the theme-version line to the
+footer's visibility test and render order, so merge into upstream's file rather
+than take theirs). WideWeb-only files with no upstream counterpart:
+`layouts/_partials/footer/theme-version.html`, `scripts/version.sh`,
+`data/wideweb.yaml`. All other layouts intentionally untouched. Upstream's own
+`docs/`, `tests/`, `examples/`, `images/`, CI and playwright config are NOT in
+this repo. After any CSS/template change: rebuild CSS, run both builds,
+re-run the probe table above.
 
 ## Conventions
 

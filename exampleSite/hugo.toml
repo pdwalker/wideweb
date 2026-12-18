@@ -14,6 +14,11 @@ defaultContentLanguage = "en"
 [params]
   description = "Visual test pages for the WideWeb Hugo theme"
 
+[params.footer]
+  # The theme-version line is on by default for every site; kept explicit here
+  # so the test site shows it (set to false to hide it).
+  displayThemeVersion = true
+
 [params.toc]
   # /tests/toc-tags/ covers the tag-footer contract; no other page has tags.
   displayTags = true

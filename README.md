@@ -51,6 +51,25 @@ caps paragraphs, lists and quotes at a 75-character measure while the page
 itself still spans 100% of the window — tables, code blocks and figures keep
 the full width. See `/tests/readable/` on the test site.
 
+## Footer theme version (on by default)
+
+Every site using WideWeb shows the theme's own version and git tag in the
+footer, under the powered-by credit: `WideWeb 2026-12-18`. With no tag the line
+reads `WideWeb untagged (<short commit>)`. A Hugo module is fetched without its
+`.git` and Hugo templates cannot run a program, so the tag reaches a consuming
+site only through a data file the theme commits: `scripts/version.sh <tag>`
+writes `data/wideweb.yaml` from the tag you pass and `git rev-parse`, and you
+commit it.
+
+A site turns the line off with `params.footer.displayThemeVersion = false` and
+may override the wording with its own `data/wideweb.yaml` (merged per key) or
+with `params.footer.themeVersionName` / `themeVersionTag` /
+`themeVersionCommit`.
+
+Release step: run `scripts/version.sh <new-tag>` and commit `data/wideweb.yaml`,
+then create the tag, so the released commit shows its own tag. Without an
+argument the script falls back to the newest existing tag, the previous release.
+
 ## Development & testing
 
 The repo root is the theme; `exampleSite/` is the visual test site.

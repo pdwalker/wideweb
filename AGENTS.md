@@ -116,6 +116,25 @@ by default but `sidebar.show` still opts in).
 Breakpoints: right TOC is Tailwind `xl` (≥1280px); sidebar→overlay is CSS media
 `max-width: 48rem` (768px); `menu.js` guards null menu/sidebar containers.
 
+## Footer theme version (on by default)
+
+The footer shows the theme's own version and git tag under the powered-by
+credit: `layouts/_partials/footer/theme-version.html` renders `WideWeb <tag>`,
+or `WideWeb untagged (<short commit>)` when the theme carries no tag. It reads
+`data/wideweb.yaml`, which `scripts/version.sh` generates from the tag you pass
+it (falling back to `git describe --tags --abbrev=0`) and `git rev-parse --short
+HEAD` and is committed with the
+theme — a module is fetched without its `.git`, so this file is the only way a
+consuming site sees the tag. The line is on for every site unless
+`params.footer.displayThemeVersion` is explicitly `false`; the key is also in
+the footer-section visibility test in `_partials/footer.html`, so a site that
+turns the powered-by credit off still shows the line. The partial uses only
+`hx:mt-2`/`hx:text-xs`/`hx:text-current`, already in the compiled CSS, so no
+CSS rebuild is needed.
+
+Release step: run `scripts/version.sh <new-tag>` and commit `data/wideweb.yaml`,
+then create the tag, so the released commit shows its own tag.
+
 ## Gotchas (each was learned painfully — trust these)
 
 1. **Hugo ≥0.165 strips HTML comments from output.** Debug template logic with
@@ -151,10 +170,15 @@ Forked from imfing/hextra main as of 2026-11-16 (Tailwind v4.3 era; upstream
 version line v0.13). To pull changes: clone upstream, diff per directory, and
 re-apply only files not diverged by WideWeb (`assets/css/variables.css`,
 `layouts/_partials/sidebar.html`, `layouts/_partials/toc.html`,
-`assets/js/core/menu.js`, deleted `layouts/_partials/utils/page-width-override.html`;
-all other layouts intentionally untouched). Upstream's own `docs/`, `tests/`,
-`examples/`, `images/`, CI and playwright config are NOT in this repo. After any
-CSS/template change: rebuild CSS, run both builds, re-run the probe table above.
+`assets/js/core/menu.js`, deleted `layouts/_partials/utils/page-width-override.html`,
+and `layouts/_partials/footer.html` — WideWeb adds the theme-version line to the
+footer's visibility test and render order, so merge into upstream's file rather
+than take theirs). WideWeb-only files with no upstream counterpart:
+`layouts/_partials/footer/theme-version.html`, `scripts/version.sh`,
+`data/wideweb.yaml`. All other layouts intentionally untouched. Upstream's own
+`docs/`, `tests/`, `examples/`, `images/`, CI and playwright config are NOT in
+this repo. After any CSS/template change: rebuild CSS, run both builds,
+re-run the probe table above.
 
 ## Conventions
 
@@ -165,6 +189,8 @@ CSS/template change: rebuild CSS, run both builds, re-run the probe table above.
   add the route to `scripts/check-layout.sh`.
 - Commit compiled CSS with its source change; `.gitattributes` marks it
   linguist-generated.
+- Release step: run `scripts/version.sh <new-tag>` and commit
+  `data/wideweb.yaml`, then create the tag (see "Footer theme version" above).
 - CI is `.github/workflows/ci.yml`: (1) compiled-CSS drift check, (2) `hugo
   --gc` of `exampleSite` failing on any ERROR/WARN, (3) `scripts/check-layout.sh`
   against a static server of the built site. Keep the expectations in

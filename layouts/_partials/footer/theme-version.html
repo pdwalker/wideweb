@@ -1,0 +1,27 @@
+{{/*
+Footer theme-version line. Reads the theme's own name, git tag and short commit
+from data/wideweb.yaml, which scripts/version.sh generates from git and commits
+with the theme (a module is fetched without its .git, so this file is the only
+way a consuming site sees the tag). Shows "NAME TAG" when a tag exists,
+"NAME untagged (COMMIT)" when the theme carries no tag, and "NAME untagged"
+when neither is present.
+
+A site may override any field with its own data/wideweb.yaml (merged per key)
+or with params.footer.themeVersionName / themeVersionTag / themeVersionCommit.
+*/}}
+{{- $siteData := partial "utils/hugo-compat/site-data.html" . -}}
+{{- $wideweb := $siteData.wideweb | default dict -}}
+{{- $name := $wideweb.name | default "WideWeb" -}}
+{{- $tag := $wideweb.tag -}}
+{{- $commit := $wideweb.commit -}}
+{{- $footerParams := site.Params.footer | default dict -}}
+{{- with $footerParams.themeVersionName }}{{ $name = . }}{{ end -}}
+{{- with $footerParams.themeVersionTag }}{{ $tag = . }}{{ end -}}
+{{- with $footerParams.themeVersionCommit }}{{ $commit = . }}{{ end -}}
+{{- $label := printf "%s untagged" $name -}}
+{{- if $tag -}}
+  {{- $label = printf "%s %s" $name $tag -}}
+{{- else if $commit -}}
+  {{- $label = printf "%s untagged (%s)" $name $commit -}}
+{{- end -}}
+<div class="hx:mt-2 hx:text-xs hx:text-current">{{ $label }}</div>

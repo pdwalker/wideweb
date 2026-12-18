@@ -1,23 +1,38 @@
 #!/usr/bin/env bash
-# Generate data/wideweb.yaml with the theme's name, latest git tag and short
-# commit, so the footer can show "WideWeb <tag>" (or "WideWeb untagged (<commit>)").
+# Generate data/wideweb.yaml with the theme's name, the release git tag and the
+# short commit, so the footer can show "WideWeb <tag>" (or "WideWeb untagged
+# (<commit>)").
 #
 # A Hugo module is fetched without its .git and Hugo templates cannot run a
 # program, so a consuming site can never read the tag from git itself. This
 # committed data file is the only way the tag reaches every site that imports
-# the theme. Run it before tagging a release and commit its output (see
-# README.md and AGENTS.md); the footer partial reads it through
-# layouts/_partials/utils/hugo-compat/site-data.html.
+# the theme. Run it with the tag you are about to make, commit its output, then
+# create the tag (see README.md and AGENTS.md); the footer partial reads it
+# through layouts/_partials/utils/hugo-compat/site-data.html.
 #
-# Usage: scripts/version.sh   (run from anywhere; it resolves the repo root)
+# Usage: scripts/version.sh [TAG]   (run from anywhere; it resolves the repo root)
+#        TAG is the release tag you are about to create. Without it the script
+#        falls back to the newest existing tag, which is the previous release.
 
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-# Latest reachable tag; empty when the repo has no tag yet.
-tag="$(git describe --tags --abbrev=0 2>/dev/null || true)"
+if [ "$#" -gt 1 ]; then
+  echo "usage: scripts/version.sh [TAG]" >&2
+  exit 2
+fi
+
+# The tag to record: the argument when given, otherwise the newest reachable tag.
+tag="${1:-}"
+if [ -z "$tag" ]; then
+  tag="$(git describe --tags --abbrev=0 2>/dev/null || true)"
+fi
 commit="$(git rev-parse --short HEAD)"
+
+if [ -z "$tag" ]; then
+  echo "warning: no tag given and no tag exists yet; the footer will read \"WideWeb untagged (${commit})\"" >&2
+fi
 
 mkdir -p data
 cat > data/wideweb.yaml <<EOF

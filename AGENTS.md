@@ -121,8 +121,9 @@ Breakpoints: right TOC is Tailwind `xl` (≥1280px); sidebar→overlay is CSS me
 The footer shows the theme's own version and git tag under the powered-by
 credit: `layouts/_partials/footer/theme-version.html` renders `WideWeb <tag>`,
 or `WideWeb untagged (<short commit>)` when the theme carries no tag. It reads
-`data/wideweb.yaml`, which `scripts/version.sh` generates from `git describe
---tags --abbrev=0` and `git rev-parse --short HEAD` and is committed with the
+`data/wideweb.yaml`, which `scripts/version.sh` generates from the tag you pass
+it (falling back to `git describe --tags --abbrev=0`) and `git rev-parse --short
+HEAD` and is committed with the
 theme — a module is fetched without its `.git`, so this file is the only way a
 consuming site sees the tag. The line is on for every site unless
 `params.footer.displayThemeVersion` is explicitly `false`; the key is also in
@@ -131,8 +132,8 @@ turns the powered-by credit off still shows the line. The partial uses only
 `hx:mt-2`/`hx:text-xs`/`hx:text-current`, already in the compiled CSS, so no
 CSS rebuild is needed.
 
-Release step: run `scripts/version.sh` and commit `data/wideweb.yaml` before
-tagging, so the footer shows the new tag.
+Release step: run `scripts/version.sh <new-tag>` and commit `data/wideweb.yaml`,
+then create the tag, so the released commit shows its own tag.
 
 ## Gotchas (each was learned painfully — trust these)
 
@@ -188,8 +189,8 @@ re-run the probe table above.
   add the route to `scripts/check-layout.sh`.
 - Commit compiled CSS with its source change; `.gitattributes` marks it
   linguist-generated.
-- Release step: run `scripts/version.sh` and commit `data/wideweb.yaml` before
-  tagging, so the footer shows the new tag (see "Footer theme version" above).
+- Release step: run `scripts/version.sh <new-tag>` and commit
+  `data/wideweb.yaml`, then create the tag (see "Footer theme version" above).
 - CI is `.github/workflows/ci.yml`: (1) compiled-CSS drift check, (2) `hugo
   --gc` of `exampleSite` failing on any ERROR/WARN, (3) `scripts/check-layout.sh`
   against a static server of the built site. Keep the expectations in
